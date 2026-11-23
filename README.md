@@ -22,7 +22,7 @@ Vídeo del partido ──► Detección de jugadores ──► Posición en la p
 
 1. **Calibración:** se marcan una vez puntos conocidos de la pista (esquinas, líneas de saque).
 2. **Posición en metros:** el punto de apoyo de cada jugador (sus tobillos) se transforma a una vista cenital de la pista mediante una homografía y un modelo 3D de la cámara.
-3. **Métrica táctica:** porcentaje del tiempo en la zona de red frente a la zona de fondo.
+3. **Métrica táctica:** porcentaje del tiempo en la zona de red frente a la zona de fondo, por lado de la pista. En esta primera versión incluye también los momentos entre puntos.
 
 [Jugadores proyectados sobre la pista](docs/img/homografia_frame_inicial.png)
 
