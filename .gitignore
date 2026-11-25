@@ -14,3 +14,8 @@ __pycache__/
 # Secretos
 .envdata/sample/frames/
 data/sample/frames/
+
+
+data/predicciones/
+data/errores/
+data/sample/prueba_yolo_*.jpg

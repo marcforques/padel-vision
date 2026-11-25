@@ -45,22 +45,25 @@ PUESTOS = [
 
 
 def proyectar(df: pd.DataFrame, H: np.ndarray, cam: Camara,
-              altura_m: float = ALTURA_TOBILLO_M) -> pd.DataFrame:
+              altura_m: float = ALTURA_TOBILLO_M,
+              suelo_px: np.ndarray | None = None) -> pd.DataFrame:
     """Añade el punto de apoyo en píxeles y su posición en metros.
 
-    1. La homografía da la posición suponiendo que el tobillo está en el suelo.
+    1. La homografía da la posición suponiendo que el punto está en el suelo.
     2. El modelo de cámara calcula cuánto se desplaza ese punto si en realidad está a
        `altura_m` metros, y se suma ese desplazamiento (corrección de paralaje).
+
+    Por defecto el punto de apoyo es el punto medio de los tobillos; con `suelo_px`
+    se puede usar otro (por ejemplo, la parte inferior de la caja).
     """
     df = df.copy()
-    suelo = punto_suelo_px(df)
+    suelo = punto_suelo_px(df) if suelo_px is None else np.asarray(suelo_px, dtype=float)
     df["u_px"], df["v_px"] = suelo[:, 0], suelo[:, 1]
     xy_suelo = px_a_metros(H, suelo)
     correccion = px_a_metros_altura(cam, suelo, altura_m) - px_a_metros_altura(cam, suelo, 0.0)
     xy = xy_suelo + correccion
     df["x_m"], df["y_m"] = xy[:, 0], xy[:, 1]
     return df.dropna(subset=["x_m", "y_m"])
-
 
 def filtrar_pista(df: pd.DataFrame) -> pd.DataFrame:
     """Elimina a quien esté fuera de la pista (recogepelotas, árbitro...)."""

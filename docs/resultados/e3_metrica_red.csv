@@ -1,0 +1,9 @@
+fuente,match_id,lado,pct_red_gt,pct_red_modelo,diferencia_puntos
+baseline,2022_BCN_FinalF_1,cerca,47.0,44.1,-2.9
+baseline,2022_BCN_FinalF_1,lejos,48.0,52.8,4.8
+baseline,2022_BCN_FinalM_1,cerca,52.7,50.0,-2.7
+baseline,2022_BCN_FinalM_1,lejos,52.5,57.4,4.9
+pose,2022_BCN_FinalF_1,cerca,47.0,46.8,-0.2
+pose,2022_BCN_FinalF_1,lejos,48.0,48.9,0.9
+pose,2022_BCN_FinalM_1,cerca,52.6,52.6,0.0
+pose,2022_BCN_FinalM_1,lejos,52.5,53.2,0.7

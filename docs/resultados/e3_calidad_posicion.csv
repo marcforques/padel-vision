@@ -1,0 +1,9 @@
+match_id,fuente,lado,cobertura_pct,error_medio_m,error_p90_m,error_max_m,sesgo_dist_red_m,acierto_zona_pct,pct_etiqueta_cruzada
+2022_BCN_FinalF_1,baseline,cerca,95.336,0.233,0.426,2.202,0.216,97.044,0.0
+2022_BCN_FinalF_1,baseline,lejos,95.336,0.382,0.6,2.056,-0.37,95.143,0.023
+2022_BCN_FinalF_1,pose,cerca,95.26,0.058,0.103,1.931,-0.002,99.375,0.011
+2022_BCN_FinalF_1,pose,lejos,95.26,0.115,0.244,1.676,-0.085,98.773,0.011
+2022_BCN_FinalM_1,baseline,cerca,98.334,0.263,0.47,2.025,0.243,97.296,0.106
+2022_BCN_FinalM_1,baseline,lejos,98.334,0.41,0.644,2.981,-0.394,95.068,0.077
+2022_BCN_FinalM_1,pose,cerca,98.268,0.061,0.109,1.807,-0.01,99.552,0.029
+2022_BCN_FinalM_1,pose,lejos,98.268,0.11,0.23,2.484,-0.069,98.96,0.058
