@@ -50,7 +50,7 @@ Detalles en la [Entrega 3](docs/entregas/03_machine_learning.md).
 | 1 | [Ideas de producto](docs/entregas/01_ideas_producto.md) | ✅ |
 | 2 | [Datos y preparación](docs/entregas/02_datos_y_preparacion.md) (Bronze → Silver → Gold) | ✅ |
 | 3 | [Machine Learning](docs/entregas/03_machine_learning.md): detección de jugadores en vídeo y comparación con las anotaciones | ✅ |
-| 4 | Diseño del frontal y experiencia de usuario | 🔄 En curso |
+| 4 | [Diseño del frontal y experiencia de usuario](docs/entregas/04_diseno_frontal_ux.md) | ✅ |
 | Final | MVP funcional (9 de diciembre de 2026) | ⏳ |
 
 ## Estructura del repositorio

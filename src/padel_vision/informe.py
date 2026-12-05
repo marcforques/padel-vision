@@ -1,17 +1,14 @@
-"""Backend del informe del partido: todo lo que muestra el frontal sale de aquí.
+"""Backend del informe del partido: datos y cálculos que muestra el frontal.
 
 Solo lee de la capa Gold (DuckDB), nunca de Silver ni de las predicciones en bruto.
-El frontal (app/app.py) no hace cálculos: llama a estas funciones y pinta el resultado.
+No dibuja nada: los gráficos y el diseño están en el frontal (app/).
 """
 from pathlib import Path
 
 import cv2
 import duckdb
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-
-from padel_vision.vision.pista import ANCHO, LARGO, RED_Y, dibujar_pista
 
 RAIZ = Path(__file__).resolve().parents[2]
 DB = RAIZ / "data/gold/padel.duckdb"
@@ -19,7 +16,7 @@ VIDEOS = RAIZ / "data/bronze/padeltracker100"
 PASO_INFERENCIA = 5        # el modelo procesa 1 de cada 5 frames (ver modelos/inferencia.py)
 UMBRAL_RED_M = 5.5         # mismo umbral que en pipeline/gold.py
 COBERTURA_MINIMA = 80.0    # por debajo de este % de frames válidos se avisa al usuario
-COLORES = {"cerca": "#f2b705", "lejos": "#e4572e"}   # los mismos en gráficos y minimapa
+ERROR_MEDIO_M = {"cerca": 0.06, "lejos": 0.12}   # medido en la Entrega 3
 
 
 def _consulta(sql: str, params: list | None = None) -> pd.DataFrame:
@@ -61,15 +58,15 @@ def resumen(match_id: str, pos: pd.DataFrame) -> dict:
         "cobertura_pct": 100 * validos / procesados,
         "frames_validos": validos,
         "frames_procesados": procesados,
+        "dist_media_red": pos.groupby("lado")["dist_red_m"].mean().to_dict(),
     }
 
 
 def evolucion(pos: pd.DataFrame, minutos: int = 2) -> pd.DataFrame:
-    """% del tiempo en red de cada lado por tramos de `minutos` minutos."""
+    """% del tiempo en red de cada lado por tramos de `minutos` minutos (columnas: cerca, lejos)."""
     tramo = (pos["t_s"] // (60 * minutos)).astype(int) * minutos
-    tabla = (pos.assign(tramo_min=tramo, red=pos["zona"] == "red")
-                .groupby(["tramo_min", "lado"])["red"].mean().mul(100).unstack("lado"))
-    return tabla.rename(columns={"cerca": "Lado cercano", "lejos": "Lado lejano"})
+    return (pos.assign(tramo_min=tramo, red=pos["zona"] == "red")
+               .groupby(["tramo_min", "lado"])["red"].mean().mul(100).unstack("lado"))
 
 
 def texto_resumen(res: dict, evol: pd.DataFrame) -> str:
@@ -83,44 +80,12 @@ def texto_resumen(res: dict, evol: pd.DataFrame) -> str:
         comparacion = f"Los jugadores del lado {dominante} han estado más en la red ({abs(dif):.0f} puntos más)"
     texto = (f"{comparacion}: los del lado cercano han estado en la red el {cerca:.0f} % del "
              f"tiempo y los del lado lejano, el {lejos:.0f} %.")
-    if not evol.empty:
-        columna = "Lado cercano"
-        if columna in evol:
-            serie = evol[columna].dropna()
-            if len(serie) >= 2:
-                mejor = serie.idxmax()
-                texto += (f" El tramo con más presencia en la red del lado cercano "
-                          f"empezó en el minuto {mejor} ({serie.max():.0f} %).")
+    if "cerca" in evol:
+        serie = evol["cerca"].dropna()
+        if len(serie) >= 2:
+            texto += (f" El tramo con más presencia en la red del lado cercano "
+                      f"empezó en el minuto {serie.idxmax()} ({serie.max():.0f} %).")
     return texto
-
-
-def figura_mapa_calor(pos: pd.DataFrame):
-    """Mapa de calor de las posiciones sobre la pista, con la zona de red marcada."""
-    fig, ax = plt.subplots(figsize=(4, 7.5))
-    dibujar_pista(ax)
-    h, xb, yb = np.histogram2d(pos["x_m"], pos["y_m"], bins=[20, 40],
-                               range=[[0, ANCHO], [0, LARGO]])
-    h = np.ma.masked_where(h == 0, h)
-    ax.pcolormesh(xb, yb, h.T, cmap="YlOrRd", alpha=0.85, shading="flat")
-    for y in (RED_Y - UMBRAL_RED_M, RED_Y + UMBRAL_RED_M):
-        ax.plot([0, ANCHO], [y, y], color="#7CFC00", lw=1.5, ls="--")
-    ax.text(ANCHO + 0.2, RED_Y, "zona\nde red", color="#3a7d00", va="center", fontsize=8)
-    ax.set_title("Dónde han estado los jugadores", fontsize=11)
-    fig.tight_layout()
-    return fig
-
-
-def figura_instante(pos: pd.DataFrame, frame: int):
-    """Minimapa con la posición de los 4 jugadores en un frame."""
-    fig, ax = plt.subplots(figsize=(3, 5.6))
-    dibujar_pista(ax)
-    f = pos[pos["frame"] == frame]
-    colores = f["lado"].map(COLORES)
-    ax.scatter(f["x_m"], f["y_m"], s=120, c=colores, edgecolors="black", zorder=3)
-    ax.set_xlabel("")
-    ax.set_ylabel("")
-    fig.tight_layout()
-    return fig
 
 
 def frame_video(match_id: str, frame: int) -> np.ndarray | None:

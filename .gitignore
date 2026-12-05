@@ -1,6 +1,11 @@
 # Datos y modelos (pesados o con derechos)
 data/bronze/
 data/silver/
+data/predicciones/
+data/errores/
+data/fragmentos/
+data/sample/frames/
+data/sample/prueba_yolo_*.jpg
 *.mp4
 *.zip
 *.pt
@@ -12,10 +17,4 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Secretos
-.envdata/sample/frames/
-data/sample/frames/
-
-
-data/predicciones/
-data/errores/
-data/sample/prueba_yolo_*.jpg
+.env
