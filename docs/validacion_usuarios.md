@@ -82,3 +82,13 @@ Además comentó que ve potencial en la aplicación si funciona bien en todo tip
 - **Siguiente métrica, la coordinación de la pareja.** Es lo primero para lo que usaría la herramienta, y él mismo observó momentos en los que solo subió un jugador.
 
 **Limitaciones de la prueba.** Ha participado una sola persona, con fragmentos de un partido profesional. Para generalizar haría falta probarlo con más jugadores y entrenadores y, sobre todo, con vídeos amateur de distintos niveles, como el propio jugador apuntó.
+---
+
+## Qué se ha hecho a partir de la prueba
+
+Las dos primeras mejoras que salieron de la prueba ya están en el MVP final ([entrega final](entregas/05_mvp_final.md)).
+
+- **Los resultados ahora son por pareja.** El sistema reconoce a cada pareja por el color de su ropa y la sigue aunque cambie de lado. Se ha comprobado en los 18 tramos entre cambios de lado de los dos partidos.
+- **La coordinación de la pareja ya se mide.** Es el porcentaje del tiempo en que un jugador está en la red y su compañero al fondo. Aparece como experimental hasta decidir con entrenadores a partir de qué separación cuenta como un error táctico.
+
+Separar el tiempo de juego queda como trabajo futuro.
