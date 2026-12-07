@@ -1,0 +1,33 @@
+# Lo que no debe entrar en la imagen de Docker.
+# Los datos y vídeos se montan como volumen al ejecutar, no se copian dentro.
+data/
+!data/calibracion/
+*.mp4
+*.mov
+*.avi
+*.zip
+*.pt
+*.duckdb
+
+# Resultados que se regeneran
+mlruns/
+mlartifacts/
+mlflow.db
+logs/
+salida/
+
+# Entorno local y cachés
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.git/
+.github/
+
+# Documentación (no hace falta para ejecutar)
+docs/
+notebooks/
+
+# Secretos
+.env

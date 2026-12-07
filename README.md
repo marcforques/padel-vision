@@ -1,5 +1,7 @@
 # Padel Vision 🎾
 
+[![CI](https://github.com/marcforques/padel-vision/actions/workflows/ci.yml/badge.svg)](https://github.com/marcforques/padel-vision/actions/workflows/ci.yml)
+
 **Análisis táctico de pádel con visión artificial.** A partir del vídeo de un partido grabado con una cámara fija, el sistema localiza a cada jugador en la pista en metros, sigue a cada pareja aunque cambie de lado y genera un informe táctico objetivo.
 
 > Proyecto final del Máster en Data Science e IA (Evolve) · Marc Forqués Isasi

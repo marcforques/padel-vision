@@ -19,8 +19,16 @@ import numpy as np
 import pandas as pd
 
 from padel_vision.pipeline.gold import (
-    ALTURA_TOBILLO_M, ANCHO, DB, LARGO, PARTIDOS, RED_Y,
-    asignar_puestos, filtrar_pista, proyectar, zona,
+    ALTURA_TOBILLO_M,
+    ANCHO,
+    DB,
+    LARGO,
+    PARTIDOS,
+    RED_Y,
+    asignar_puestos,
+    filtrar_pista,
+    proyectar,
+    zona,
 )
 from padel_vision.vision.camara import calibrar_camara
 from padel_vision.vision.pista import calcular_homografia, cargar_calibracion

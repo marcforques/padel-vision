@@ -6,15 +6,27 @@ data/errores/
 data/fragmentos/
 data/sample/frames/
 data/sample/prueba_yolo_*.jpg
+data/amateur/
 *.mp4
+*.mov
+*.avi
 *.zip
 *.pt
 *.duckdb
+
+# Resultados que se regeneran (MLflow, logs y salidas del análisis)
+mlruns/
+mlartifacts/
+mlflow.db
+logs/
+salida/
 
 # Python
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
 
 # Secretos
 .env
