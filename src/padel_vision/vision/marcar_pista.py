@@ -1,4 +1,11 @@
 """Herramienta para marcar puntos de referencia de la pista sobre un frame.
+
+Uso:
+  uv run python -m padel_vision.vision.marcar_pista 2022_BCN_FinalF_1          (vídeo de PadelTracker100)
+  uv run python -m padel_vision.vision.marcar_pista data/amateur/amateur_1.mp4 600   (cualquier vídeo, frame 600)
+
+Clic en cada punto en el orden que indica la pantalla. s = saltar (no se ve), z = deshacer,
+q = guardar. Hacen falta al menos 4 puntos, mejor 6 o más. Se guarda en data/calibracion/<nombre>.json
 """
 import json
 import sys
@@ -26,8 +33,18 @@ PUNTOS = [
 ]
 
 
-def main(partido: str, frame: int = 0) -> None:
-    cap = cv2.VideoCapture(str(VIDEOS / f"{partido}.mp4"))
+def ruta_video(entrada: str) -> tuple[Path, str]:
+    """Acepta el nombre de un partido de PadelTracker100 o la ruta de cualquier vídeo."""
+    ruta = Path(entrada)
+    if ruta.suffix:                       # es una ruta a un fichero de vídeo
+        return ruta, ruta.stem
+    return VIDEOS / f"{entrada}.mp4", entrada
+
+
+def main(entrada: str, frame: int = 0) -> None:
+    video, partido = ruta_video(entrada)
+    cap = cv2.VideoCapture(str(video))
+    alto_px, ancho_px = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     cap.set(cv2.CAP_PROP_POS_FRAMES, frame)
     ok, img = cap.read()
     cap.release()
@@ -73,6 +90,9 @@ def main(partido: str, frame: int = 0) -> None:
     datos = {
         "match_id": partido,
         "frame": frame,
+        "video": video.as_posix(),
+        "ancho_px": ancho_px,
+        "alto_px": alto_px,
         "sistema": "origen en esquina izquierda del fondo cercano; x a lo ancho (0-10 m), y a lo largo (0-20 m)",
         "puntos": [
             {"nombre": n, "x_m": xm, "y_m": ym,
@@ -87,4 +107,6 @@ def main(partido: str, frame: int = 0) -> None:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
     main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 0)

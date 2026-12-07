@@ -1,0 +1,80 @@
+{
+  "match_id": "amateur_1",
+  "frame": 1800,
+  "video": "data/amateur/amateur_1.mp4",
+  "ancho_px": 1920,
+  "alto_px": 1080,
+  "sistema": "origen en esquina izquierda del fondo cercano; x a lo ancho (0-10 m), y a lo largo (0-20 m)",
+  "puntos": [
+    {
+      "nombre": "fondo_cerca_izq",
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "u_px": null,
+      "v_px": null
+    },
+    {
+      "nombre": "fondo_cerca_der",
+      "x_m": 10.0,
+      "y_m": 0.0,
+      "u_px": null,
+      "v_px": null
+    },
+    {
+      "nombre": "saque_cerca_izq",
+      "x_m": 0.0,
+      "y_m": 3.05,
+      "u_px": 10,
+      "v_px": 632
+    },
+    {
+      "nombre": "saque_cerca_T",
+      "x_m": 5.0,
+      "y_m": 3.05,
+      "u_px": 985,
+      "v_px": 663
+    },
+    {
+      "nombre": "saque_cerca_der",
+      "x_m": 10.0,
+      "y_m": 3.05,
+      "u_px": null,
+      "v_px": null
+    },
+    {
+      "nombre": "saque_lejos_izq",
+      "x_m": 0.0,
+      "y_m": 16.95,
+      "u_px": 726,
+      "v_px": 407
+    },
+    {
+      "nombre": "saque_lejos_T",
+      "x_m": 5.0,
+      "y_m": 16.95,
+      "u_px": 973,
+      "v_px": 414
+    },
+    {
+      "nombre": "saque_lejos_der",
+      "x_m": 10.0,
+      "y_m": 16.95,
+      "u_px": 1220,
+      "v_px": 417
+    },
+    {
+      "nombre": "fondo_lejos_izq",
+      "x_m": 0.0,
+      "y_m": 20.0,
+      "u_px": 761,
+      "v_px": 393
+    },
+    {
+      "nombre": "fondo_lejos_der",
+      "x_m": 10.0,
+      "y_m": 20.0,
+      "u_px": 1187,
+      "v_px": 404
+    }
+  ]
+}

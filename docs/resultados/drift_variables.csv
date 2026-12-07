@@ -1,0 +1,6 @@
+variable,media_pt100,media_amateur,distancia_wasserstein,drift
+brillo,63.44,108.5,50.737,True
+n_detecciones,5.05,2.29,5.247,True
+n_jugadores,3.95,2.2,7.644,True
+conf_media,0.71,0.8,1.43,True
+altura_media_px,162.97,308.71,11.463,True
