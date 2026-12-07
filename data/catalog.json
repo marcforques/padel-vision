@@ -1,0 +1,61 @@
+{
+  "generado": "2026-12-07T20:13:10+00:00",
+  "videos": [
+    {
+      "dataset_id": "ae0df5e0c385",
+      "sha256": "ae0df5e0c3852d087f2972087198d1170f63b48edd3f2e92e5c917d9b66b93ad",
+      "nombre": "2022_BCN_FinalF_1",
+      "ruta": "data/bronze/padeltracker100/2022_BCN_FinalF_1.mp4",
+      "origen": "pt100",
+      "fuente": "PadelTracker100, Zenodo, doi 10.5281/zenodo.14653706, licencia CC BY 4.0",
+      "ancho_px": 1920,
+      "alto_px": 1080,
+      "fps": 30.0,
+      "n_frames": 45934,
+      "duracion_s": 1531.1,
+      "tamano_mb": 2900.1
+    },
+    {
+      "dataset_id": "6f9e0959f07d",
+      "sha256": "6f9e0959f07d021f42f9d68eb6fcea041f6b16bff68a5bee058ef55c628ca990",
+      "nombre": "2022_BCN_FinalF_1_sample",
+      "ruta": "data/bronze/padeltracker100/2022_BCN_FinalF_1_sample.mp4",
+      "origen": "pt100",
+      "fuente": "PadelTracker100, Zenodo, doi 10.5281/zenodo.14653706, licencia CC BY 4.0",
+      "ancho_px": 1920,
+      "alto_px": 1080,
+      "fps": 30.0,
+      "n_frames": 407,
+      "duracion_s": 13.6,
+      "tamano_mb": 30.4
+    },
+    {
+      "dataset_id": "1ec35c94ce13",
+      "sha256": "1ec35c94ce13ad7f1a53fb75e303973500bb86a3c515b35c31d142590f096caa",
+      "nombre": "2022_BCN_FinalM_1",
+      "ruta": "data/bronze/padeltracker100/2022_BCN_FinalM_1.mp4",
+      "origen": "pt100",
+      "fuente": "PadelTracker100, Zenodo, doi 10.5281/zenodo.14653706, licencia CC BY 4.0",
+      "ancho_px": 1920,
+      "alto_px": 1080,
+      "fps": 30.0,
+      "n_frames": 53953,
+      "duracion_s": 1798.4,
+      "tamano_mb": 4270.5
+    },
+    {
+      "dataset_id": "08a67c76fd79",
+      "sha256": "08a67c76fd79ecb92900e845c7fb1b1d3035294a33c4c5ece0b5ffbd3b2f8bcf",
+      "nombre": "amateur_1",
+      "ruta": "data/amateur/amateur_1.mp4",
+      "origen": "amateur",
+      "fuente": "YouTube, canal Padel Match Point, licencia Creative Commons Atribución",
+      "ancho_px": 1920,
+      "alto_px": 1080,
+      "fps": 59.94,
+      "n_frames": 169167,
+      "duracion_s": 2822.3,
+      "tamano_mb": 2006.4
+    }
+  ]
+}

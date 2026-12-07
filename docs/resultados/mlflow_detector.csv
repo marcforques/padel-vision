@@ -1,0 +1,5 @@
+configuracion,precision,recall,error_medio_m,pct_frames_4_jugadores,ms_por_frame,fps_proceso
+yolo26s-pose_1280_conf0.15,0.997,0.658,0.073,17.667,48.093,20.793
+yolo26s-pose_1920_conf0.15,0.998,0.992,0.084,96.333,85.483,11.698
+yolo26s-pose_1920_conf0.4,0.998,0.95,0.082,81.667,85.39,11.711
+yolo26m-pose_1920_conf0.15,0.999,0.996,0.063,97.333,191.465,5.223

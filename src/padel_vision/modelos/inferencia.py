@@ -29,6 +29,25 @@ FPS = 30.0
 PARTIDOS = ["2022_BCN_FinalF_1", "2022_BCN_FinalM_1"]
 
 
+def a_filas(r, partido: str, frame: int, fps: float = FPS) -> list[dict]:
+    """Convierte el resultado de YOLO en un frame en filas: caja, confianza y 17 puntos.
+
+    La usan también modelos/experimentos.py y el CLI scripts/analizar_partido.py, para que
+    todos guarden las detecciones exactamente igual.
+    """
+    filas = []
+    cajas = r.boxes.xywh.tolist()             # centro x, centro y, ancho, alto
+    confs = r.boxes.conf.tolist()
+    kps = r.keypoints.data.tolist()           # 17 x (x, y, confianza) por persona
+    for det_id, ((cx, cy, w, h), c, kp) in enumerate(zip(cajas, confs, kps)):
+        fila = {"match_id": partido, "frame": frame, "t_s": frame / fps, "det_id": det_id,
+                "conf": c, "bbox_x": cx - w / 2, "bbox_y": cy - h / 2, "bbox_w": w, "bbox_h": h}
+        for nombre, (x, y, kc) in zip(KEYPOINTS, kp):
+            fila[f"{nombre}_x"], fila[f"{nombre}_y"], fila[f"{nombre}_c"] = x, y, kc
+        filas.append(fila)
+    return filas
+
+
 def procesar(modelo: YOLO, partido: str) -> pd.DataFrame:
     cap = cv2.VideoCapture(str(VIDEOS / f"{partido}.mp4"))
     if not cap.isOpened():
@@ -46,15 +65,7 @@ def procesar(modelo: YOLO, partido: str) -> pd.DataFrame:
         if not ok:
             break
         r = modelo.predict(img, imgsz=IMGSZ, conf=CONF, classes=[0], verbose=False)[0]
-        cajas = r.boxes.xywh.tolist()             # centro x, centro y, ancho, alto
-        confs = r.boxes.conf.tolist()
-        kps = r.keypoints.data.tolist()           # 17 x (x, y, confianza) por persona
-        for det_id, ((cx, cy, w, h), c, kp) in enumerate(zip(cajas, confs, kps)):
-            fila = {"match_id": partido, "frame": frame, "t_s": frame / FPS, "det_id": det_id,
-                    "conf": c, "bbox_x": cx - w / 2, "bbox_y": cy - h / 2, "bbox_w": w, "bbox_h": h}
-            for nombre, (x, y, kc) in zip(KEYPOINTS, kp):
-                fila[f"{nombre}_x"], fila[f"{nombre}_y"], fila[f"{nombre}_c"] = x, y, kc
-            filas.append(fila)
+        filas.extend(a_filas(r, partido, frame))
 
         if frame % (PASO * 1000) == 0:
             hecho = frame / total
