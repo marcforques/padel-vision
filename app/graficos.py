@@ -13,8 +13,8 @@ TEXTO_SUAVE = "#8a9bb4"
 PISTA = "#1f4f9c"
 LINEAS = "rgba(255,255,255,0.9)"
 ACENTO = "#c6f432"            # verde lima (color de la bola)
-COLORES = {"cerca": "#ffc83d", "lejos": "#ff6b4a"}
-NOMBRES = {"cerca": "Lado cercano", "lejos": "Lado lejano"}
+COLORES = {"cerca": "#ffc83d", "lejos": "#ff6b4a", "A": "#38bdf8", "B": "#c084fc"}
+NOMBRES = {"cerca": "Lado cercano", "lejos": "Lado lejano", "A": "Pareja A", "B": "Pareja B"}
 
 
 def _pista(alto: int, marcar_zona_red: bool = True) -> go.Figure:
@@ -64,29 +64,39 @@ def mapa_calor(pos: pd.DataFrame, alto: int = 620) -> go.Figure:
     return fig
 
 
-def instante(pos: pd.DataFrame, frame: int, alto: int = 560) -> go.Figure:
-    """Los 4 jugadores en un momento concreto."""
+def instante(pos: pd.DataFrame, frame: int, alto: int = 560, por: str = "lado",
+             resaltar: str | None = None) -> go.Figure:
+    """Los 4 jugadores en un momento concreto, coloreados por lado o por pareja."""
     fig = _pista(alto)
     fig.update_layout(width=int(alto * 0.55))   # tamaño fijo: la pista no se encoge en columnas estrechas
     f = pos[pos["frame"] == frame]
-    for lado, g in f.groupby("lado"):
+    for grupo, g in f.groupby(por):
+        apagado = resaltar is not None and grupo != resaltar
         fig.add_trace(go.Scatter(
             x=g["x_m"], y=g["y_m"], mode="markers",
-            marker=dict(size=20, color=COLORES[lado], line=dict(color="white", width=2)),
-            hovertemplate=f"{NOMBRES[lado]}<br>a %{{customdata:.1f}} m de la red<extra></extra>",
+            marker=dict(size=20, color=COLORES[grupo], opacity=0.35 if apagado else 1,
+                        line=dict(color="white", width=2)),
+            hovertemplate=f"{NOMBRES[grupo]}<br>a %{{customdata:.1f}} m de la red<extra></extra>",
             customdata=g["dist_red_m"]))
     return fig
 
 
-def evolucion(evol: pd.DataFrame, alto: int = 360) -> go.Figure:
-    """% del tiempo en la red por tramos del partido, para cada lado."""
+def evolucion(evol: pd.DataFrame, alto: int = 360, clave: dict | None = None, tramo_min: int = 2) -> go.Figure:
+    """% del tiempo en la red por tramos del partido (una línea por lado o por pareja).
+
+    Si se pasa el momento clave, se marca en la gráfica con una franja.
+    """
     fig = go.Figure()
-    for lado in ("cerca", "lejos"):
-        if lado in evol:
-            fig.add_trace(go.Scatter(
-                x=evol.index, y=evol[lado], name=NOMBRES[lado], mode="lines+markers",
-                line=dict(color=COLORES[lado], width=3, shape="spline"),
-                marker=dict(size=7), hovertemplate="min %{x}: %{y:.0f} % en la red<extra></extra>"))
+    if clave is not None:
+        fig.add_vrect(x0=clave["minuto"] - tramo_min, x1=clave["minuto"],
+                      fillcolor=ACENTO, opacity=0.12, line_width=0)
+        fig.add_annotation(x=clave["minuto"] - tramo_min / 2, y=97, text="📍 momento clave", showarrow=False,
+                           font=dict(color=ACENTO, size=12))
+    for grupo in evol.columns:
+        fig.add_trace(go.Scatter(
+            x=evol.index, y=evol[grupo], name=NOMBRES[grupo], mode="lines+markers",
+            line=dict(color=COLORES[grupo], width=3),
+            marker=dict(size=7), hovertemplate="min %{x}: %{y:.0f} % en la red<extra></extra>"))
     fig.update_layout(
         height=alto, margin=dict(l=10, r=10, t=10, b=10),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color=TEXTO),

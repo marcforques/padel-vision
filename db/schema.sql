@@ -61,3 +61,22 @@ CREATE TABLE fact_metrica (
     n_frames  INTEGER,
     PRIMARY KEY (match_id, lado, fuente)
 );
+
+-- Seguimiento de parejas (modelos/parejas.py)
+CREATE TABLE IF NOT EXISTS dim_pareja (
+    match_id   VARCHAR,
+    pareja_id  VARCHAR,      -- A (empieza abajo) / B
+    color_hex  VARCHAR,      -- color de la ropa detectado
+    n_muestras INTEGER,
+    PRIMARY KEY (match_id, pareja_id)
+);
+
+CREATE TABLE IF NOT EXISTS fact_tramo (
+    match_id       VARCHAR,
+    tramo_id       INTEGER,
+    frame_inicio   INTEGER,
+    frame_fin      INTEGER,
+    pareja_cerca   VARCHAR,  -- pareja que está en el lado cercano en este tramo
+    coherencia_pct DOUBLE,   -- % de segundos en que el color confirma el tramo
+    PRIMARY KEY (match_id, tramo_id)
+);

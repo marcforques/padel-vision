@@ -1,0 +1,13 @@
+match_id,separacion_min_m,lado,pct_descoord_gt,pct_descoord_modelo,diferencia_puntos
+2022_BCN_FinalF_1,1.0,cerca,31.2,31.4,0.21
+2022_BCN_FinalF_1,1.0,lejos,30.06,29.31,-0.76
+2022_BCN_FinalF_1,2.0,cerca,23.27,23.66,0.39
+2022_BCN_FinalF_1,2.0,lejos,24.64,24.36,-0.28
+2022_BCN_FinalF_1,3.0,cerca,13.7,14.02,0.32
+2022_BCN_FinalF_1,3.0,lejos,15.07,15.21,0.15
+2022_BCN_FinalM_1,1.0,cerca,39.32,39.56,0.24
+2022_BCN_FinalM_1,1.0,lejos,37.77,37.25,-0.52
+2022_BCN_FinalM_1,2.0,cerca,33.96,34.33,0.38
+2022_BCN_FinalM_1,2.0,lejos,31.89,31.55,-0.34
+2022_BCN_FinalM_1,3.0,cerca,24.09,24.33,0.24
+2022_BCN_FinalM_1,3.0,lejos,20.51,19.7,-0.81
