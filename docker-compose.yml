@@ -1,0 +1,39 @@
+# Servicios de Padel Vision
+#   docker compose up app                          -> la app en http://localhost:8501
+#   docker compose run --rm analisis VIDEO SALIDA  -> analizar un vídeo con el CLI
+#   docker compose --profile jupyter up jupyter    -> Jupyter en http://localhost:8888
+
+x-comun: &comun
+  build: .
+  image: padel-vision:latest
+  volumes:
+    - ./data:/app/data        # vídeos, calibraciones y base de datos Gold
+    - ./salida:/app/salida    # resultados del CLI
+    - ./logs:/app/logs        # log JSON de cada vídeo analizado
+
+services:
+  app:
+    <<: *comun
+    ports:
+      - "8501:8501"
+
+  analisis:
+    <<: *comun
+    profiles: ["analisis"]
+    entrypoint: ["python", "scripts/analizar_partido.py"]
+    healthcheck:
+      disable: true           # es un proceso que termina, no un servidor
+
+  jupyter:
+    <<: *comun
+    profiles: ["jupyter"]
+    command: ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser"]
+    environment:
+      - JUPYTER_TOKEN=padel
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./data:/app/data
+      - ./notebooks:/app/notebooks
+    healthcheck:
+      disable: true

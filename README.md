@@ -25,7 +25,7 @@ Vídeo ──► Detección de jugadores ──► Posición en metros ──►
 
 1. **Detección.** Un modelo de visión (YOLO26-pose) encuentra a los jugadores en cada fotograma y localiza sus tobillos.
 2. **Posición en metros.** Con unos puntos de la pista marcados una vez, el punto de apoyo de cada jugador se pasa a una vista de la pista desde arriba mediante una homografía y un modelo 3D de la cámara.
-3. **Seguimiento de parejas.** Cada pareja se reconoce por el color de su ropa, así que se la sigue aunque cambie de lado.
+3. **Seguimiento de parejas.** Cada jugador se reconoce por el color de su ropa, y las parejas por qué jugadores aparecen siempre juntos en el mismo lado. Así se sigue a cada pareja aunque cambie de lado, aunque sus dos jugadores no vistan igual.
 4. **Informe.** Tiempo de cada pareja en la zona de red, evolución durante el partido, momento clave con el vídeo de antes y después, mapa de calor y coordinación de la pareja.
 
 ## Resultados destacados
@@ -50,6 +50,23 @@ Vídeo ──► Detección de jugadores ──► Posición en metros ──►
 
 **Prueba con un jugador.** El resumen del sistema coincidió con lo que veía el jugador en los 5 fragmentos que analizó ([detalles](docs/validacion_usuarios.md)).
 
+## MLOps
+
+Cada resultado se puede repetir, los errores se detectan a tiempo y el sistema avisa cuando no debe fiarse de sí mismo. El detalle está en la [entrega final](docs/entregas/05_mvp_final.md#4-mlops).
+
+| Pieza | Qué aporta |
+|---|---|
+| **uv y catálogo de vídeos** | Versiones exactas de cada dependencia y una huella sha256 por vídeo, que identifica los datos de cada experimento sin subir los vídeos |
+| **MLflow** | Cuatro configuraciones del detector comparadas con las anotaciones. Gana YOLO26s a 1920 px, con un 99,2 % de recall a 85 ms por frame |
+| **22 tests y GitHub Actions** | Linter, tests de la homografía, la cámara y los filtros, y construcción de la imagen de Docker en cada push |
+| **CLI con log JSON y alertas** | Analiza cualquier vídeo, registra cada etapa y avisa si el resultado no es fiable |
+| **Drift con Evidently** | Compara un vídeo amateur con PadelTracker100 |
+| **Docker** | La app, el análisis y Jupyter con un solo comando |
+
+**Prueba con un vídeo amateur.** Con una cámara de club a 1,7 m de altura el sistema solo localiza a los cuatro jugadores en el 3 % de los frames, frente al 95 % en el vídeo profesional. El análisis de drift muestra que el problema es la posición de la cámara, y la alerta avisó sola. De ahí sale un requisito para el producto, que la cámara esté elevada y vea la pista entera.
+
+![Drift entre PadelTracker100 y el vídeo amateur](docs/img/drift_pt100_vs_amateur.png)
+
 ## Entregas
 
 | Entrega | Contenido | Estado |
@@ -73,18 +90,25 @@ padel-vision/
 │   ├── silver/            # datos limpios (no se suben)
 │   ├── predicciones/      # detecciones del modelo (no se suben)
 │   ├── calibracion/       # puntos de la pista marcados a mano
+│   ├── catalog.json       # catálogo de vídeos con su huella sha256
 │   └── sample/            # muestra pequeña de cada capa
 ├── db/schema.sql          # esquema de la base de datos Gold (DuckDB, modelo en estrella)
+├── scripts/               # analizar_partido.py (CLI) y drift.py (Evidently)
+├── tests/                 # tests de la homografía, la cámara, los filtros, el catálogo y el log
+├── Dockerfile             # imagen de la app y del análisis
+├── docker-compose.yml     # servicios app, analisis y jupyter
 ├── docs/
 │   ├── entregas/          # documentación de cada entrega
 │   ├── resultados/        # métricas de los experimentos (CSV)
 │   ├── img/               # figuras y capturas
 │   └── validacion_usuarios.md
 └── src/padel_vision/
-    ├── pipeline/          # silver.py y gold.py
+    ├── pipeline/          # silver.py, gold.py y catalogo.py
     ├── vision/            # marcar_pista.py, pista.py (homografía) y camara.py (modelo 3D)
     ├── analisis/          # simetria.py, coordinacion.py y fragmentos.py (prueba con usuario)
-    ├── modelos/           # inferencia.py, evaluar.py, parejas.py y herramientas para revisar errores
+    ├── modelos/           # inferencia.py, evaluar.py, parejas.py, experimentos.py (MLflow) y revisión de errores
+    ├── analizar.py        # análisis completo de un vídeo nuevo
+    ├── registro.py        # log estructurado en JSON
     └── informe.py         # backend del informe (consultas a Gold y cálculos)
 ```
 
@@ -116,17 +140,31 @@ uv run streamlit run app/app.py
 
 El orden importa. `gold.py` crea la base de datos de cero, así que después hay que volver a ejecutar `evaluar.py` y `parejas.py`.
 
+**Con Docker.** Con la carpeta `data/` preparada, la app arranca en http://localhost:8501 con
+
+```bash
+docker compose up app
+```
+
+**Analizar un vídeo nuevo.** Primero se marcan los puntos de la pista una vez y después se lanza el análisis.
+
+```bash
+uv run python -m padel_vision.vision.marcar_pista data/amateur/mi_video.mp4
+uv run python scripts/analizar_partido.py data/amateur/mi_video.mp4 salida/mi_video
+```
+
 ## Datos y privacidad
 
 - **Datos de desarrollo.** [PadelTracker100](https://doi.org/10.5281/zenodo.14653706) (Bada-Nerín et al., 2026), con licencia CC BY 4.0. Son dos finales del World Padel Tour (Barcelona, 2022) con la pose de los jugadores anotada.
+- **Vídeo amateur.** [Partido de nivel 3](https://www.youtube.com/watch?v=632k3fKraeA) del canal Padel Match Point, con licencia Creative Commons Atribución. Se usa solo para medir el drift.
 - **Minimización.** No se guardan nombres. En la base de datos solo hay coordenadas, y los jugadores se identifican por su puesto en la pista y su pareja.
 - Los vídeos no se incluyen en el repositorio.
 - En la prueba con un usuario el participante aparece de forma anónima.
 
 ## Limitaciones y trabajo futuro
 
-El sistema solo se ha probado con vídeo profesional, y el porcentaje de red incluye los momentos entre puntos. Los siguientes pasos son separar el tiempo de juego, probarlo con vídeo amateur grabado en el club, subir un vídeo nuevo desde la propia aplicación y redactar el resumen con un modelo de lenguaje a partir de las cifras calculadas. El detalle está en la [entrega final](docs/entregas/05_mvp_final.md).
+El sistema necesita una cámara elevada que vea la pista entera, y el porcentaje de red incluye los momentos entre puntos. Los siguientes pasos son fijar la altura mínima de la cámara, adaptar el detector a las cámaras de club, separar el tiempo de juego, subir un vídeo nuevo desde la propia aplicación y redactar el resumen con un modelo de lenguaje a partir de las cifras calculadas. El detalle está en la [entrega final](docs/entregas/05_mvp_final.md).
 
 ## Tecnologías
 
-Python · OpenCV · Ultralytics YOLO · PyTorch · scikit-learn · pandas · DuckDB · Streamlit · Plotly
+Python · OpenCV · Ultralytics YOLO · PyTorch · scikit-learn · pandas · DuckDB · Streamlit · Plotly · MLflow · Evidently · pytest · ruff · GitHub Actions · Docker
