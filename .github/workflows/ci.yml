@@ -1,5 +1,5 @@
 # Integración continua: en cada push y pull request se comprueba que el código
-# pasa el linter y los tests. Si algo falla, GitHub lo marca en rojo.
+# pasa el linter y los tests, y que la imagen de Docker se construye.
 name: CI
 
 on:
@@ -27,7 +27,21 @@ jobs:
         run: uv sync --locked
 
       - name: Linter (ruff)
-        run: uv run ruff check src app tests
+        run: uv run ruff check src app tests scripts
 
       - name: Tests (pytest)
         run: uv run pytest -v
+
+  docker:
+    name: Construir la imagen de Docker
+    runs-on: ubuntu-latest
+    needs: calidad            # solo si el lint y los tests han pasado
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Construir la imagen
+        run: docker build -t padel-vision:ci .
+
+      - name: Comprobar que la imagen arranca y el paquete se importa
+        run: docker run --rm --entrypoint python padel-vision:ci -c "import padel_vision.analizar; print('ok')"

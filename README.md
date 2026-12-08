@@ -76,7 +76,7 @@ Cada resultado se puede repetir, los errores se detectan a tiempo y el sistema a
 | 3 | [Machine Learning](docs/entregas/03_machine_learning.md). Detección de jugadores y comparación con las anotaciones | ✅ |
 | 4 | [Diseño del frontal y experiencia de usuario](docs/entregas/04_diseno_frontal_ux.md) | ✅ |
 | Prueba | [Prueba con un usuario](docs/validacion_usuarios.md) | ✅ |
-| Final | [MVP](docs/entregas/05_mvp_final.md). Parejas, coordinación y momento clave | ✅ |
+| Final | [MVP](docs/entregas/05_mvp_final.md). Parejas, coordinación, momento clave y MLOps | ✅ |
 
 ## Estructura del repositorio
 
